@@ -26,7 +26,7 @@ from src.live.alpaca_broker import AlpacaPaperBroker, resolve_expected_session
 from src.ingest.energy_macro import CRACK_PATH, build_crack_spread
 from src.ingest.firms_live import poll_live_firms
 from src.ingest.market_data import build_market_panel
-from src.risk.regime import build_regimes
+from src.risk.regime import build_regimes, compute_regime_mult
 from src.risk.sizing import calibrate_merton_params, simulate_merton_unit_returns
 from src.transform.feature_engine import build_features
 from src.live.steel_sleeve import load_steel_ledger, run_steel_sleeve
@@ -56,16 +56,6 @@ LEDGER_COLS = [
     "beta_60d", "xle_long_shares", "xle_entry_px", "last_px", "xle_last_px",
     "mtm_pnl_usd", "realized_pnl_usd", "notes",
 ]
-
-
-def compute_regime_mult(regime_label: str, p_panic: float, ovx: float) -> float:
-    if regime_label != "IDIOSYNCRATIC":
-        return 0.0
-    if pd.notna(ovx) and ovx < 35.0:
-        return 1.0
-    if pd.notna(ovx) and p_panic >= 0.50:
-        return float(np.clip(1.0 - 0.5 * ((ovx - 35.0) / 10.0), 0.5, 1.0))
-    return 1.0
 
 
 def load_xle_series(refresh: bool = True) -> pd.Series:

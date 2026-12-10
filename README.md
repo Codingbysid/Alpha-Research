@@ -45,24 +45,18 @@ $$w_{i,t} = \min\!\left(\frac{0.015}{\text{CVaR}_{0.95,i,t}},\, 0.10\right)$$
 osint-alpha-pipeline/
 ├── config/
 │   ├── facilities.geojson               # Refiner facility boundaries & BPD capacities
-│   ├── facilities_industrial.geojson    # Steel & Petrochemical facility polygons
-│   └── noaa_gulf_aoi.geojson            # Houston / Galveston / Sabine Pass maritime AOIs
+│   └── facilities_industrial.geojson    # Steel facility polygons used by the live sleeve
 ├── docs/
 │   └── TREXQUANT_RESEARCH_BRIEF.md      # Full academic brief, equation, & scorecard
 ├── scripts/
 │   └── deploy_lambda.sh                 # Cloud deploy script (ECR push + Lambda config)
 ├── src/
 │   ├── eval/                            # Backtest & statistical audit engines
-│   │   ├── audit_ais_fusion.py          # AIS tanker dwell time & satellite fusion
-│   │   ├── audit_ais_multimonth.py      # Multi-month AIS + VIIRS regime-split audit
-│   │   ├── audit_crack_eia.py           # 3-2-1 crack spread & EIA macro correlation audit
-│   │   ├── audit_industrial.py          # Cross-sector expansion (Steel vs. Petrochemicals)
-│   │   ├── audit_short_q5.py            # Purged backtest with Merton CVaR sizing
-│   │   ├── audit_step3_steel_and_stress.py # Steel Long Q5, bootstrap, and cost sweep
-│   │   ├── backtest_ls.py               # Long/short benchmark engine
-│   │   └── ic_audit.py                  # Point-in-time Information Coefficient audit
+│   │   ├── audit_industrial.py          # Steel feature builder used by the live sleeve
+│   │   ├── audit_short_q5.py            # Q5 panel and Merton sizing audit
+│   │   ├── audit_daily_mtm.py           # Daily mark-to-market engine
+│   │   └── audit_model_upgrades.py      # Dual-sleeve dataset used by the evidence pack
 │   ├── ingest/                          # Data acquisition layer
-│   │   ├── ais_live.py                  # Live AISStream WebSocket client
 │   │   ├── energy_macro.py              # EIA API crack spread & inventory builder
 │   │   ├── firms_archive.py             # Historical NASA FIRMS VIIRS parser
 │   │   ├── firms_live.py                # Daily NRT NASA FIRMS poller
@@ -73,8 +67,6 @@ osint-alpha-pipeline/
 │   │   ├── lambda_handler.py            # AWS Lambda entrypoint (S3 sync <-> execution)
 │   │   ├── smoke_test_alpaca.py         # Broker shortability & order idempotency test
 │   │   └── steel_sleeve.py              # Modular Steel Long Q5 sleeve (CLF, NUE, STLD, CMC vs. XME)
-│   ├── models/
-│   │   └── train_ml.py                  # Purged walk-forward ML benchmark (HistGB + Ridge)
 │   ├── risk/
 │   │   ├── regime.py                    # 2-state HMM macro regime classification
 │   │   └── sizing.py                    # Merton jump-diffusion CVaR calibrator

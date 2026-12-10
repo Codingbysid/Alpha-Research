@@ -16,6 +16,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from src.risk.regime import compute_regime_mult
 from src.risk.sizing import calibrate_merton_params, simulate_merton_unit_returns
 
 SILVER_PATH = Path("data/silver/facility_daily.parquet")
@@ -33,16 +34,6 @@ EQ_WT_LEG = 0.10           # 10% notional per trade for equal-weight baseline
 KELLY_MULT = 0.50          # Half-Kelly (capped by 1.5% 95% CVaR & 15% max weight)
 MAX_SINGLE_WT = 0.15
 MAX_GROSS_WT = 0.60
-
-
-def compute_regime_mult(regime_label: str, p_panic: float, ovx: float) -> float:
-    if regime_label != "IDIOSYNCRATIC":
-        return 0.0
-    if pd.notna(ovx) and ovx < 35.0:
-        return 1.0
-    if pd.notna(ovx) and p_panic >= 0.50:
-        return float(np.clip(1.0 - 0.5 * ((ovx - 35.0) / 10.0), 0.5, 1.0))
-    return 1.0
 
 
 def build_panel() -> pd.DataFrame:

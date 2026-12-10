@@ -25,6 +25,17 @@ PANIC_PROB_THRESHOLD = 0.65
 PANIC_OVX_FLOOR = 45.0
 
 
+def compute_regime_mult(regime_label: str, p_panic: float, ovx: float) -> float:
+    """Position multiplier. Same rule the live runner and the Q5 audits use."""
+    if regime_label != "IDIOSYNCRATIC":
+        return 0.0
+    if pd.notna(ovx) and ovx < 35.0:
+        return 1.0
+    if pd.notna(ovx) and p_panic >= 0.50:
+        return float(np.clip(1.0 - 0.5 * ((ovx - 35.0) / 10.0), 0.5, 1.0))
+    return 1.0
+
+
 def _fit_best_hmm(X_scaled: np.ndarray, n_starts: int = 5) -> GaussianHMM:
     best_model: GaussianHMM | None = None
     best_score = -np.inf
